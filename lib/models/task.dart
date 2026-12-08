@@ -58,3 +58,4 @@ class Task {
       priority: Priority.values[map['priority'] as int],
     );
   }
+}
