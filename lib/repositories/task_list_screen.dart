@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:task_manager/provider/theme_provider.dart';
 import '../models/task.dart';
 import '../provider/task_provider.dart';
 import '../screen/task_form_screen.dart';
@@ -63,11 +64,17 @@ class _TaskListScreenState extends State<TaskListScreen> {
     final tasks = provider.visibleTasks;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Task Manager')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openForm(),
-        icon: const Icon(Icons.add),
-        label: const Text('Add Task'),
+      appBar: AppBar(
+        title: const Text('Task Manager'),
+        actions: [
+          IconButton(
+            tooltip: 'Toggle theme',
+            icon: Icon(context.watch<ThemeProvider>().isDark
+                ? Icons.light_mode
+                : Icons.dark_mode),
+            onPressed: () => context.read<ThemeProvider>().toggle(),
+          ),
+        ],
       ),
       body: Column(
         children: [
