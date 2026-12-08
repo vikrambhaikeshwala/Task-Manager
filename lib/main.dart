@@ -11,7 +11,8 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => TaskProvider(repository: SqliteTaskRepository())..loadTasks(),
+          create: (_) =>
+          TaskProvider(repository: SqliteTaskRepository())..loadTasks(),
         ),
         ChangeNotifierProvider(create: (_) => ThemeProvider()..load()),
       ],
@@ -25,12 +26,18 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = context.watch<ThemeProvider>().mode;
     return MaterialApp(
       title: 'Task Manager',
       debugShowCheckedModeBanner: false,
+      themeMode: themeMode,
       theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
-      //home: const Scaffold(body: Center(child: Text('Task Manager'))), // temporary
-        home: TaskListScreen(),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.indigo,
+        brightness: Brightness.dark,
+        useMaterial3: true,
+      ),
+      home: const TaskListScreen(),
     );
   }
 }

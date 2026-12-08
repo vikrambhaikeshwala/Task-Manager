@@ -76,6 +76,11 @@ class _TaskListScreenState extends State<TaskListScreen> {
           ),
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _openForm(),
+        icon: const Icon(Icons.add),
+        label: const Text('Add Task'),
+      ),
       body: Column(
         children: [
           const SummaryCard(),
