@@ -38,6 +38,7 @@ class TaskTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final done = task.isCompleted;
+    final dateColor = _isOverdue ? Colors.red : theme.colorScheme.outline;
 
     final titleStyle = theme.textTheme.titleMedium?.copyWith(
       decoration: done ? TextDecoration.lineThrough : null,
@@ -46,34 +47,48 @@ class TaskTile extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      color: done ? theme.colorScheme.surfaceContainerHighest.withOpacity(0.5) : null,
+      color: done
+          ? theme.colorScheme.surfaceContainerHighest.withOpacity(0.5)
+          : null,
       child: ListTile(
         onTap: onEdit,
+        horizontalTitleGap: 4,
+        minLeadingWidth: 0,
         leading: Checkbox(value: done, onChanged: (_) => onToggle()),
         title: Text(task.title, style: titleStyle),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (task.description.isNotEmpty)
-              Text(task.description, maxLines: 2, overflow: TextOverflow.ellipsis),
+              Text(
+                task.description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
             const SizedBox(height: 4),
-            Row(
+            // Wrap instead of Row: moves the badge to the next line
+            // when there is not enough width, so it can never overflow.
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
               children: [
-                Icon(Icons.event,
-                    size: 14, color: _isOverdue ? Colors.red : theme.colorScheme.outline),
-                const SizedBox(width: 4),
-                Text(
-                  DateFormat('dd MMM yyyy').format(task.dueDate),
-                  style: TextStyle(
-                    color: _isOverdue ? Colors.red : theme.colorScheme.outline,
-                    fontSize: 12,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.event, size: 14, color: dateColor),
+                    const SizedBox(width: 4),
+                    Text(
+                      DateFormat('dd MMM yyyy').format(task.dueDate) +
+                          (_isOverdue ? ' (Overdue)' : ''),
+                      style: TextStyle(color: dateColor, fontSize: 12),
+                    ),
+                  ],
                 ),
-                if (_isOverdue)
-                  const Text('  (Overdue)',
-                      style: TextStyle(color: Colors.red, fontSize: 12)),
-                const Spacer(),
-                _PriorityBadge(label: task.priority.name, color: _priorityColor()),
+                _PriorityBadge(
+                  label: task.priority.name,
+                  color: _priorityColor(),
+                ),
               ],
             ),
           ],
@@ -102,8 +117,14 @@ class _PriorityBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: color),
       ),
-      child: Text(label.toUpperCase(),
-          style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold)),
+      child: Text(
+        label.toUpperCase(),
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 }
